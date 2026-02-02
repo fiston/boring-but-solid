@@ -1,0 +1,92 @@
+# ===========================================
+# Docker Compose for Local Development
+# ===========================================
+# This file starts only the infrastructure services (PostgreSQL, Redis)
+# so you can run the Spring Boot app locally with hot reload.
+#
+# Usage:
+#   docker-compose -f docker-compose.dev.yml up -d
+#
+# Then run the app locally:
+#   ./mvnw spring-boot:run
+#
+# To include PgAdmin:
+#   docker-compose -f docker-compose.dev.yml --profile dev up -d
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: chat-postgres-dev
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-chat}
+      - POSTGRES_USER=${POSTGRES_USER:-chat}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-chat_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-chat} -d ${POSTGRES_DB:-chat}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chat-dev-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: chat-redis-dev
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-dev-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chat-dev-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: chat-pgadmin-dev
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_DEFAULT_EMAIL:-admin@chat.local}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_DEFAULT_PASSWORD:-admin}
+    ports:
+      - "5050:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - chat-dev-network
+    profiles:
+      - dev
+
+  # Redis Commander - Web UI for Redis (optional)
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: chat-redis-commander
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - chat-dev-network
+    profiles:
+      - dev
+
+volumes:
+  postgres-dev-data:
+  redis-dev-data:
+
+networks:
+  chat-dev-network:
+    driver: bridge

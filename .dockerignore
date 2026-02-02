@@ -1,0 +1,32 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+*.iml
+.vscode
+*.swp
+
+# Build outputs
+target/
+*.jar
+
+# Docker
+docker-compose*.yml
+Dockerfile
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test files
+*.test.properties
+
+# Documentation
+*.md
+docs/
