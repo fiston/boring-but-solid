@@ -1,0 +1,59 @@
+# EditorConfig for Kotlin/Spring Boot projects
+# https://editorconfig.org
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Kotlin files
+[*.{kt,kts}]
+indent_size = 4
+max_line_length = 140
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+
+# Gradle files
+[*.gradle.kts]
+indent_size = 4
+
+[*.gradle]
+indent_size = 4
+
+# YAML files (Helm charts, K8s manifests, GitHub Actions)
+[*.{yml,yaml}]
+indent_size = 2
+
+# JSON files
+[*.json]
+indent_size = 2
+
+# XML files (Maven, Spring configs)
+[*.xml]
+indent_size = 2
+
+# Properties files
+[*.properties]
+indent_size = 2
+
+# Markdown files
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
+
+# Shell scripts
+[*.sh]
+indent_size = 2
+
+# Dockerfile
+[Dockerfile*]
+indent_size = 2
+
+# SQL files
+[*.sql]
+indent_size = 2

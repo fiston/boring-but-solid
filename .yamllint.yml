@@ -1,0 +1,66 @@
+---
+# YAML Lint configuration for Helm charts and K8s manifests
+extends: default
+
+rules:
+  # Allow long lines (common in Helm templates)
+  line-length:
+    max: 120
+    level: warning
+
+  # Relax indentation for Helm templates
+  indentation:
+    spaces: 2
+    indent-sequences: true
+    check-multi-line-strings: false
+
+  # Allow duplicate keys (Helm uses this pattern)
+  key-duplicates:
+    level: warning
+
+  # Document start is optional
+  document-start:
+    present: false
+
+  # Allow inline mappings
+  braces:
+    min-spaces-inside: 0
+    max-spaces-inside: 1
+
+  # Allow inline sequences
+  brackets:
+    min-spaces-inside: 0
+    max-spaces-inside: 1
+
+  # Comments configuration
+  comments:
+    min-spaces-from-content: 1
+    require-starting-space: true
+    level: warning
+
+  # Truthy values (yes/no, on/off, etc.)
+  truthy:
+    allowed-values: ['true', 'false', 'yes', 'no']
+    check-keys: false
+    level: warning
+
+  # Allow empty values (common in Helm)
+  empty-values:
+    forbid-in-block-mappings: false
+    forbid-in-flow-mappings: false
+
+  # Trailing spaces
+  trailing-spaces:
+    level: error
+
+  # New line at end of file
+  new-line-at-end-of-file:
+    level: error
+
+ignore: |
+  **/node_modules/
+  **/.gradle/
+  **/build/
+  **/target/
+  **/.terraform/
+  charts/*/charts/

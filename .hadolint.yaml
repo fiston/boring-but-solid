@@ -1,0 +1,70 @@
+# Hadolint configuration for Dockerfile linting
+# Place this file in project root as: .hadolint.yaml
+# Documentation: https://github.com/hadolint/hadolint
+
+# Rules to ignore (pragmatic defaults for Spring Boot/Kotlin projects)
+ignored:
+  # Package management - often needed for flexibility in base images
+  - DL3008  # Pin versions in apt-get install (too strict for base images)
+  - DL3009  # Delete apt-get lists (handled in multi-stage builds)
+  - DL3015  # Avoid additional packages with --no-install-recommends
+  
+  # Alpine package management
+  - DL3018  # Pin versions in apk add (too strict for development)
+  
+  # Shell script warnings that are often false positives
+  - SC2086  # Double quote to prevent globbing and word splitting
+  - SC1091  # Not following source files
+
+# Trusted container registries (UPDATE THESE FOR YOUR ORGANIZATION)
+trustedRegistries:
+  - docker.io              # Docker Hub
+  - gcr.io                 # Google Container Registry
+  - ghcr.io                # GitHub Container Registry
+  - registry.access.redhat.com  # Red Hat Registry
+  - mcr.microsoft.com      # Microsoft Container Registry
+  - your-registry.azurecr.io    # REPLACE: Your Azure Container Registry
+  # Add your private registries here
+
+# Override rule severity levels
+override:
+  # ERRORS - Build will fail if these are violated
+  error:
+    - DL3000  # Use absolute WORKDIR
+    - DL3001  # Delete the apt-get lists after installing (for final stage)
+    - DL3002  # Last USER should not be root
+    - DL3020  # Use COPY instead of ADD for files and folders
+    - DL3025  # Use JSON notation for CMD and ENTRYPOINT arguments
+    - DL4001  # Either use Wget or Curl but not both
+    - DL4006  # Set SHELL option -o pipefail before RUN with a pipe in it
+  
+  # WARNINGS - Show warnings but don't fail the build
+  warning:
+    - DL3003  # Use WORKDIR to switch to a directory
+    - DL3007  # Using latest is not recommended (but common in development)
+    - DL3010  # Use ADD for extracting archives into an image
+    - DL3013  # Pin versions in pip install
+    - DL3016  # Pin versions in npm/yarn
+    - DL3028  # Pin versions in gem install
+  
+  # INFO - Just informational, no action needed
+  info:
+    - DL3006  # Always tag the version of an image explicitly
+    - DL3019  # Use --no-cache switch to avoid need to use --update
+    - DL3032  # `yum clean all` missing after yum command
+    - DL3033  # Specify version with `yum install -y <package>-<version>`
+    - DL3059  # Multiple consecutive `RUN` instructions
+
+# Additional configuration options
+
+# Fail on warnings (set to true for strict mode)
+# failure-threshold: warning
+
+# Strict label validation
+label-schema:
+  author: maintainer
+  version: org.opencontainers.image.version
+
+# Dockerfile specific ignores (optional)
+# You can ignore rules for specific Dockerfiles
+# Use .hadolint.yaml per directory or command-line args
